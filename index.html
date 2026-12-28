@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="kk"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#c25a34">
+<meta name="robots" content="noindex">
+<title>Кіру тексеру · Qazaq House</title>
+<style>
+:root{--terra:#c25a34;--ok:#1f9d55;--bad:#d64545;--warn:#e8a317;--ink:#f6efe4;--mut:#b9a493;--sheet:#211b19;--line:#3b322e}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#000;color:var(--ink);font:16px/1.45 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
+header{flex:none;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 8px) 14px 8px;background:var(--terra);color:#fff}
+header .ttl{font-weight:800;font-size:17px;line-height:1.15}
+header .ttl small{display:block;font-weight:500;font-size:12px;opacity:.9}
+header .cnt{margin-left:auto;text-align:right;font-weight:800;font-size:26px;line-height:1}
+header .cnt small{display:block;font-weight:500;font-size:12px;opacity:.9}
+#net{width:10px;height:10px;border-radius:50%;background:#fff;opacity:.5;flex:none}
+#net.on{background:#7dffb0;opacity:1}#net.off{background:#ff8a8a;opacity:1}
+#stage{position:relative;flex:1;overflow:hidden;background:#000}
+video,#ov{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#ov{pointer-events:none}
+.aim{position:absolute;left:50%;top:42%;width:min(64vw,280px);aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none}
+.aim i{position:absolute;width:40px;height:40px;border:4px solid rgba(255,255,255,.9)}
+.aim i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0;border-radius:18px 0 0 0}
+.aim i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0;border-radius:0 18px 0 0}
+.aim i:nth-child(3){left:0;bottom:0;border-right:0;border-top:0;border-radius:0 0 0 18px}
+.aim i:nth-child(4){right:0;bottom:0;border-left:0;border-top:0;border-radius:0 0 18px 0}
+.hint{position:absolute;left:0;right:0;top:calc(42% + min(32vw,140px) + 14px);text-align:center;font-weight:700;text-shadow:0 1px 8px #000;pointer-events:none}
+[hidden]{display:none!important}
+.cover{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;background:radial-gradient(circle at 50% 40%,#3a2a24,#120e0d 70%);z-index:3}
+.cover h2{margin:0;font-size:28px;line-height:1.1}
+.cover p{margin:0;color:var(--mut);max-width:28em}
+.cover input{max-width:320px}
+button{font:inherit;font-weight:700;border:0;border-radius:14px;min-height:48px;padding:10px 16px;cursor:pointer;color:var(--ink);background:#2c2422}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.go{background:var(--terra);color:#fff;font-size:19px;min-height:60px;padding:14px 28px;border-radius:18px;width:100%;max-width:320px}
+.fab{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 16px);min-height:50px;background:rgba(20,15,14,.8);z-index:2}
+#torch{left:14px;display:none}
+#openList{right:14px}
+#res{position:absolute;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 80px);border-radius:22px;padding:20px;color:#fff;transform:translateY(160%);transition:transform .18s ease;box-shadow:0 18px 40px rgba(0,0,0,.55);z-index:2}
+#res.on{transform:none}
+#res .big{font-size:30px;font-weight:900;line-height:1.05}
+#res .name{font-size:28px;font-weight:800;line-height:1.1;margin-top:8px;overflow-wrap:anywhere}
+#res .meta{margin-top:6px;font-size:16px;opacity:.95}
+#res .row{display:flex;gap:8px;margin-top:12px}
+#res .row button{background:rgba(255,255,255,.22);color:inherit;min-height:44px;font-size:15px}
+.ok{background:var(--ok)}.bad{background:var(--bad)}.warn{background:var(--warn);color:#1b1206!important}.wait{background:#3b322e}
+#flash{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .4s;z-index:1}
+#sheet{position:fixed;left:0;right:0;bottom:0;height:88%;background:var(--sheet);border-radius:22px 22px 0 0;transform:translateY(102%);transition:transform .25s ease;display:flex;flex-direction:column;z-index:5;box-shadow:0 -10px 40px rgba(0,0,0,.5);padding-bottom:env(safe-area-inset-bottom)}
+#sheet.on{transform:none}
+.sh-top{display:flex;align-items:center;gap:10px;padding:14px 14px 8px}
+.sh-top b{font-size:20px}.sh-top button{margin-left:auto}
+.sh-tools{padding:0 14px 8px;display:grid;gap:8px}
+input{font:inherit;font-size:16px;width:100%;min-height:48px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:#171211;color:var(--ink)}
+.seg{display:flex;gap:6px}
+.seg button{min-height:40px;padding:6px 10px;font-size:14px;font-weight:600;flex:1}
+.seg button[aria-pressed=true]{background:var(--terra);color:#fff}
+ul{list-style:none;margin:0;padding:0 14px;overflow:auto;flex:1}
+li{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--line)}
+li .n{font-weight:800;color:var(--mut);width:52px;flex:none;font-variant-numeric:tabular-nums}
+li .w{flex:1}li .t{font-size:13px;color:var(--mut)}
+li button{min-height:44px;padding:6px 12px;font-size:14px;flex:none}
+li.in button{background:transparent;border:1.5px solid var(--line)}
+li.in .nm::after{content:" ✓";color:#5fd38d}
+form.add{display:grid;grid-template-columns:minmax(0,1fr) 72px auto;gap:8px;padding:10px 14px 14px;border-top:1px solid var(--line)}
+#st{font-size:12px;color:var(--mut);padding:0 14px 6px}
+.small{font-size:13px;color:var(--mut)}
+@media(prefers-reduced-motion:reduce){#res,#sheet,#flash{transition:none}}
+</style></head>
+<body>
+<div id="app">
+  <header>
+    <span id="net" title="Байланыс"></span>
+    <div class="ttl">Кіру тексеру<small>Қазақ әндері кеші · 14.01 · 17:00</small></div>
+    <div class="cnt"><span id="cIn">0</span>/<span id="cAll">0</span><small>адам келді</small></div>
+  </header>
+  <div id="stage">
+    <video id="vid" playsinline muted autoplay></video>
+    <canvas id="ov"></canvas>
+    <div id="flash"></div>
+    <div class="aim" id="aim" hidden><i></i><i></i><i></i><i></i></div>
+    <div class="hint" id="hint" hidden>QR кодты рамкаға жақындатыңыз</div>
+
+    <form class="cover" id="login" hidden>
+      <h2>Волонтер кіруі</h2>
+      <p>Бір рет толтырасыз, телефон есте сақтайды.</p>
+      <input id="vName" type="text" placeholder="Сіздің атыңыз" autocomplete="name" required>
+      <input id="vKey" type="text" placeholder="Кіру коды" autocomplete="off" autocapitalize="off" required>
+      <button class="go" type="submit">Кіру</button>
+      <p id="loginErr" class="small"></p>
+    </form>
+
+    <div class="cover" id="start" hidden>
+      <h2>Камераны қосу</h2>
+      <p>Батырманы басып, камераға рұқсат беріңіз. Камера ашық тұрады, әр билетті өзі оқиды.</p>
+      <button class="go" id="go" type="button">Камераны қосу</button>
+      <p id="camErr" class="small"></p>
+    </div>
+
+    <button class="fab" id="torch" type="button">Жарық</button>
+    <button class="fab" id="openList" type="button">Тізім · іздеу</button>
+    <div id="res" role="status" aria-live="assertive"></div>
+  </div>
+</div>
+
+<div id="sheet" aria-label="Қонақтар тізімі">
+  <div class="sh-top"><b>Қонақтар</b><button id="closeList" type="button">Жабу</button></div>
+  <div class="sh-tools">
+    <input id="q" type="search" placeholder="Аты немесе билет нөмірі" aria-label="Іздеу">
+    <div class="seg" id="seg"><button type="button" data-f="all" aria-pressed="true">Барлығы</button><button type="button" data-f="wait" aria-pressed="false">Күтілуде</button><button type="button" data-f="in" aria-pressed="false">Келді</button></div>
+  </div>
+  <div id="st">Жүктелуде…</div>
+  <ul id="list"></ul>
+  <form class="add" id="add"><input id="aName" type="text" placeholder="Жаңа қонақ: аты-жөні" aria-label="Аты-жөні"><input id="aG" type="number" min="1" max="20" value="1" aria-label="Адам саны"><button type="submit">Қосу</button></form>
+  <div class="small" style="padding:0 14px 12px">Волонтер: <b id="me"></b> · <a href="#" id="logout" style="color:var(--mut)">шығу</a></div>
+</div>
+
+<script src="config.js"></script>
+<script src="jsQR.js"></script>
+<script>
+{
+const API = (window.CHECKIN_API || '').trim();
+const $ = (i) => document.getElementById(i);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = (n) => String(n).padStart(3, '0');
+const hm = (ms) => { if (!ms) return ''; const d = new Date(ms); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+const store = { get: (k) => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
+let ME = store.get('qh_vol'), KEY = store.get('qh_key'), T = {}, filter = 'all';
+
+// ---------- API ----------
+async function apiGet() {
+  const r = await fetch(API + '?key=' + encodeURIComponent(KEY) + '&t=' + Date.now(), { cache: 'no-store' });
+  return r.json();
+}
+async function apiPost(body) {
+  const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ ...body, key: KEY, by: ME }) });
+  return r.json();
+}
+function setNet(ok) { $('net').className = ok ? 'on' : 'off'; }
+function put(t) { T[String(t.num)] = { ...t, name: String(t.name || '') }; }
+async function refresh() {
+  try {
+    const d = await apiGet();
+    if (!d.ok) { setNet(false); if (d.err === 'key') logout('Код қате. Қайта енгізіңіз.'); return false; }
+    T = {}; d.tickets.forEach(put); setNet(true);
+    $('st').textContent = `${d.tickets.length} билет · жаңартылды ${hm(Date.now())}`;
+    render(); return true;
+  } catch (e) { setNet(false); $('st').textContent = 'Интернет жоқ — қайта қосылуда…'; return false; }
+}
+
+// ---------- list ----------
+function render() {
+  const all = Object.values(T).sort((a, b) => a.num - b.num);
+  $('cAll').textContent = all.reduce((s, t) => s + (t.guests || 1), 0);
+  $('cIn').textContent = all.filter((t) => t.arrived).reduce((s, t) => s + (t.guests || 1), 0);
+  if (!$('sheet').classList.contains('on')) return;
+  const q = $('q').value.trim().toLowerCase().replace(/^№\s*/, '');
+  const rows = all.filter((t) => (filter === 'all' || (filter === 'in') === !!t.arrived) && (!q || t.name.toLowerCase().includes(q) || pad(t.num).includes(q)));
+  $('list').innerHTML = rows.map((t) => `<li class="${t.arrived ? 'in' : ''}"><span class="n">№${pad(t.num)}</span><span class="w"><span class="nm">${esc(t.name)}</span><br><span class="t">${t.guests || 1} адам${t.arrived ? ' · ' + hm(t.at) + (t.by ? ' · ' + esc(t.by) : '') : ''}</span></span><button type="button" data-n="${t.num}">${t.arrived ? 'Қайтару' : 'Келді'}</button></li>`).join('') || '<li><span class="w t">Ештеңе табылмады</span></li>';
+}
+
+// ---------- result banner ----------
+let hideT = 0, paused = false;
+function show(kind, big, t, undo) {
+  const r = $('res'); r.className = kind + ' on';
+  r.innerHTML = `<div class="big">${big}</div>` + (t ? `<div class="name">${esc(t.name)}</div><div class="meta">Билет №${pad(t.num)} · ${t.guests || 1} адам${kind === 'warn' && t.at ? ' · кірген: ' + hm(t.at) + (t.by ? ' (' + esc(t.by) + ')' : '') : ''}</div>` : '') + (undo ? `<div class="row"><button type="button" id="undo">${undo}</button></div>` : '');
+  const col = { ok: 'rgba(31,157,85,.35)', bad: 'rgba(214,69,69,.4)', warn: 'rgba(232,163,23,.4)' }[kind];
+  if (col) { $('flash').style.background = col; $('flash').style.opacity = 1; setTimeout(() => $('flash').style.opacity = 0, 350); }
+  try { navigator.vibrate && kind !== 'wait' && navigator.vibrate(kind === 'ok' ? 90 : [80, 60, 80]); } catch (e) {}
+  clearTimeout(hideT);
+  if (kind !== 'wait') hideT = setTimeout(() => { r.classList.remove('on'); paused = false; }, kind === 'ok' ? 2200 : 3800);
+  if (undo && t) $('undo').onclick = async (e) => { e.stopPropagation(); await act('undo', t.num); r.classList.remove('on'); paused = false; };
+}
+$('res').onclick = () => { if (!$('res').classList.contains('wait')) { $('res').classList.remove('on'); paused = false; } };
+
+async function act(a, num) {
+  const d = await apiPost({ a, num });
+  if (d.ticket) put(d.ticket); render(); return d;
+}
+async function checkNum(num) {
+  paused = true;
+  const local = T[String(num)];
+  show('wait', 'Тексерілуде…', local || { num, name: '', guests: 1 });
+  try {
+    const d = await act('checkin', num); setNet(true);
+    if (!d.ok) return show('bad', 'Қате: ' + esc(d.err || ''), null);
+    if (d.result === 'notfound') return show('bad', 'Кіре алмайды ✕<br><span style="font-size:18px">Билет тізімде жоқ</span>', null);
+    if (d.result === 'already') return show('warn', 'Кіре алмайды ✕<br><span style="font-size:18px">Бұл билет бұрын өткен</span>', d.ticket, 'Белгіні алу');
+    show('ok', 'Кіре алады ✓', d.ticket, 'Қате, қайтару');
+  } catch (e) { setNet(false); show('bad', 'Байланыс жоқ — қайта көрсетіңіз', local); }
+}
+function handleCode(text) {
+  const m = /QH-KSN-2027-(\d{1,4})/.exec(text || '');
+  if (!m) { paused = true; return show('bad', 'Кіре алмайды ✕<br><span style="font-size:18px">Бұл біздің билет емес</span>', null); }
+  checkNum(+m[1]);
+}
+
+// ---------- camera ----------
+let stream = null, track = null, detector = null, busy = false, flip = false, last = '', lastAt = 0, loopT = 0, boxUntil = 0, box = null;
+const cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true });
+const ov = $('ov'), oc = ov.getContext('2d');
+function drawBox() {
+  const v = $('vid'), W = ov.clientWidth, H = ov.clientHeight, dpr = devicePixelRatio || 1;
+  if (ov.width !== W * dpr) { ov.width = W * dpr; ov.height = H * dpr; }
+  oc.setTransform(dpr, 0, 0, dpr, 0, 0); oc.clearRect(0, 0, W, H);
+  if (!box || Date.now() > boxUntil || !v.videoWidth) return;
+  const s = Math.max(W / v.videoWidth, H / v.videoHeight), ox = (W - v.videoWidth * s) / 2, oy = (H - v.videoHeight * s) / 2;
+  oc.beginPath(); box.forEach((p, i) => oc[i ? 'lineTo' : 'moveTo'](ox + p.x * s, oy + p.y * s)); oc.closePath();
+  oc.fillStyle = 'rgba(46,204,113,.25)'; oc.fill(); oc.lineWidth = 6; oc.lineJoin = 'round'; oc.strokeStyle = '#2ecc71'; oc.stroke();
+}
+(function anim() { drawBox(); requestAnimationFrame(anim); })();
+
+async function startCam(fromClick) {
+  $('camErr').textContent = '';
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+  } catch (e) {
+    $('start').hidden = false;
+    if (fromClick) $('camErr').innerHTML = e && e.name === 'NotFoundError' ? 'Бұл телефонда камера табылмады.' : 'Камераға рұқсат берілмеді. Браузердің баптауынан осы сайтқа камераны рұқсат етіп, бетті жаңартыңыз.<br>Instagram/WhatsApp ішінде ашылса — Safari немесе Chrome-да ашыңыз.';
+    return;
+  }
+  const v = $('vid'); v.srcObject = stream; await v.play().catch(() => {});
+  track = stream.getVideoTracks()[0];
+  try { if (track.getCapabilities?.().torch) $('torch').style.display = 'block'; } catch (e) {}
+  try { if ('BarcodeDetector' in window && (await BarcodeDetector.getSupportedFormats()).includes('qr_code')) detector = new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { detector = null; }
+  $('start').hidden = true; $('aim').hidden = false; $('hint').hidden = false;
+  loop();
+}
+async function scanOnce() {
+  const v = $('vid'); if (v.readyState < 2 || !v.videoWidth) return null;
+  if (detector) { const r = await detector.detect(v); return r[0] ? { data: r[0].rawValue, pts: r[0].cornerPoints } : null; }
+  if (!window.jsQR) return null;
+  const vw = v.videoWidth, vh = v.videoHeight; flip = !flip;
+  const sw = flip ? Math.min(vw, vh) * 0.75 : vw, sh = flip ? sw : vh, sx = (vw - sw) / 2, sy = (vh - sh) / 2;
+  const k = Math.min(1, 900 / Math.max(sw, sh)), w = Math.round(sw * k), h = Math.round(sh * k);
+  cv.width = w; cv.height = h; cx.drawImage(v, sx, sy, sw, sh, 0, 0, w, h);
+  const c = jsQR(cx.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: 'dontInvert' });
+  if (!c) return null;
+  const L = c.location, f = (p) => ({ x: sx + p.x / k, y: sy + p.y / k });
+  return { data: c.data, pts: [L.topLeftCorner, L.topRightCorner, L.bottomRightCorner, L.bottomLeftCorner].map(f) };
+}
+async function loop() {
+  if (!stream) return;
+  if (!busy && !document.hidden) {
+    busy = true;
+    try {
+      const c = await scanOnce();
+      if (c) {
+        box = c.pts; boxUntil = Date.now() + 500;
+        if (!paused && (c.data !== last || Date.now() - lastAt > 6000)) { last = c.data; lastAt = Date.now(); handleCode(c.data); }
+        else if (c.data === last) lastAt = Date.now();
+      }
+    } catch (e) {}
+    busy = false;
+  }
+  loopT = setTimeout(loop, detector ? 80 : 120);
+}
+function stopCam() { clearTimeout(loopT); stream?.getTracks().forEach((k) => k.stop()); stream = null; }
+$('go').onclick = () => startCam(true);
+let torchOn = false;
+$('torch').onclick = async () => { try { torchOn = !torchOn; await track.applyConstraints({ advanced: [{ torch: torchOn }] }); $('torch').textContent = torchOn ? 'Жарықты өшіру' : 'Жарық'; } catch (e) {} };
+document.addEventListener('visibilitychange', () => { if (document.hidden) stopCam(); else if (ME && KEY && !stream) startCam(false); });
+
+// ---------- login ----------
+function logout(msg) { stopCam(); KEY = ''; store.set('qh_key', ''); $('login').hidden = false; $('start').hidden = true; $('loginErr').textContent = msg || ''; $('sheet').classList.remove('on'); }
+$('logout').onclick = (e) => { e.preventDefault(); logout(''); };
+$('login').onsubmit = async (e) => {
+  e.preventDefault();
+  ME = $('vName').value.trim(); KEY = $('vKey').value.trim();
+  $('loginErr').textContent = 'Тексерілуде…';
+  if (await refresh()) { store.set('qh_vol', ME); store.set('qh_key', KEY); $('login').hidden = true; boot(); }
+  else if (KEY) $('loginErr').textContent = $('loginErr').textContent === 'Тексерілуде…' ? 'Байланыс жоқ, қайта көріңіз.' : $('loginErr').textContent;
+};
+
+// ---------- sheet ----------
+$('openList').onclick = () => { $('sheet').classList.add('on'); render(); };
+$('closeList').onclick = () => $('sheet').classList.remove('on');
+$('list').onclick = async (e) => { const b = e.target.closest('button[data-n]'); if (!b) return; const t = T[b.dataset.n]; if (!t) return; b.disabled = true; try { await act(t.arrived ? 'undo' : 'checkin', t.num); } catch (er) { setNet(false); } b.disabled = false; };
+$('q').oninput = render;
+$('seg').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; filter = b.dataset.f; [...$('seg').children].forEach((x) => x.setAttribute('aria-pressed', x === b)); render(); };
+$('add').onsubmit = async (e) => {
+  e.preventDefault(); const name = $('aName').value.trim(); if (!name) return;
+  try { const d = await apiPost({ a: 'add', name, guests: +$('aG').value || 1 }); if (d.ticket) { put(d.ticket); $('aName').value = ''; $('aG').value = 1; $('st').textContent = `Қосылды: №${pad(d.ticket.num)} ${d.ticket.name}`; render(); } }
+  catch (er) { $('st').textContent = 'Қосылмады — интернетті тексеріңіз'; }
+};
+
+// ---------- boot ----------
+let pollT = 0;
+function boot() {
+  $('me').textContent = ME;
+  clearInterval(pollT); pollT = setInterval(() => { if (!document.hidden) refresh(); }, 5000);
+  $('start').hidden = false; startCam(false);
+}
+if (!API) { $('login').hidden = false; $('loginErr').textContent = 'Сайт әлі бапталмаған (config.js).'; }
+else if (ME && KEY) { $('vName').value = ME; refresh().then((ok) => { if (KEY) boot(); }); }
+else $('login').hidden = false;
+}
+</script>
+</body></html>
